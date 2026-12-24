@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valentin, @val.dln : Il te manque quoi en ce moment ?</title>
-<meta name="description" content="De l'énergie ou un revenu à côté ? Réponds en quelques secondes et repars avec une première étape. Gratuit, sans email.">
+<meta name="description" content="De l'énergie ou un revenu à côté ? Réponds en quelques secondes et repars avec une première étape. Gratuit.">
 <meta name="theme-color" content="#EFE7DB">
 <meta name="color-scheme" content="only light">
 <!-- Aperçu quand le lien est partagé. Ces balises sont lues sans JavaScript : elles se modifient ici, pas dans CONFIG. -->
@@ -60,6 +60,10 @@ em{font-style:normal;color:var(--accent)}
 .porte span span{display:block;line-height:1.4}
 .fleche{width:26px;height:26px;flex:none;color:var(--accent);transition:transform 200ms}
 .preuve{padding:16px 0 4px;font-size:.875rem}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:58px;margin-top:12px;padding:8px 20px 8px 0;text-align:left;background:none;border:0;border-bottom:1px solid var(--accent)}
+.ligne b,.ligne span span{display:block;line-height:1.35}
+.ligne b{font-weight:600}.ligne span span{font-size:.875rem}
+.ligne .fleche{width:22px;height:22px}
 
 /* Questions */
 .barre{display:flex;align-items:center;gap:16px;min-height:44px;margin-bottom:28px}
@@ -98,6 +102,23 @@ em{font-style:normal;color:var(--accent)}
 .etat a{display:inline-block;padding:10px 0;font-weight:600}
 .pub{margin-top:14px;font-size:.875rem}
 
+/* Routine du mois */
+.champ{display:block;margin-top:26px;font-weight:600}
+.champ input{display:block;width:100%;height:56px;margin-top:8px;padding:0 16px;font:400 1rem Manrope,system-ui,sans-serif;color:inherit;background:var(--carte);border:1px solid var(--accent);border-radius:4px;-webkit-appearance:none;appearance:none}
+.accord{display:grid;grid-template-columns:24px 1fr;gap:12px;margin-top:16px;font-size:.9375rem;cursor:pointer}
+.accord input{width:24px;height:24px;margin:0;accent-color:var(--encre)}
+.piege{position:absolute;left:-9999px}
+form .bouton{margin-top:22px}
+.bouton:disabled{opacity:.6}
+.faute{margin-top:12px;font-weight:600}
+.faute:empty{display:none}
+.lien{padding:0;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
+.moment{margin-top:26px;padding-top:18px;border-top:1px solid var(--filet)}
+.moment h2{font-size:1.625rem;margin-bottom:8px}
+.moment p+p{margin-top:8px}
+.promo a{display:inline-block;margin-top:6px;padding:8px 0;font-weight:600}
+.promo small{display:block;margin-bottom:6px;font-size:.875rem}
+
 /* Pied de page et fenêtres */
 footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--filet);font-size:.8125rem;line-height:1.45}
 .sur-accueil footer{margin-top:8px}
@@ -111,8 +132,8 @@ dialog .bouton{margin-top:20px}
 
 @media (hover:hover){.porte:hover,.choix button:hover{border-color:var(--accent)}.porte:hover .fleche{transform:translateX(4px)}.bouton:hover{background:#000}}
 /* Petits écrans et navigateur intégré d'Instagram, qui prend de la hauteur */
-@media (max-height:700px){.page{padding-top:14px}.accueil h1{font-size:2.5rem;padding:12px 0}.porte{min-height:100px;padding:14px 18px}.preuve{padding-top:12px}.barre{margin-bottom:16px}}
-@media (max-height:570px){.accueil h1{font-size:2.125rem;padding:8px 0}.porte{min-height:0;padding:11px 16px}.porte b{font-size:1.5rem;margin-bottom:2px}.portes{gap:8px}.preuve{padding:8px 0 0}}
+@media (max-height:700px){.page{padding-top:14px}.accueil h1{font-size:2.5rem;padding:12px 0}.porte{min-height:100px;padding:14px 18px}.preuve{padding-top:12px}.ligne{min-height:52px;margin-top:8px}.barre{margin-bottom:16px}}
+@media (max-height:570px){.accueil h1{font-size:2.125rem;padding:8px 0}.porte{min-height:0;padding:11px 16px}.porte b{font-size:1.5rem;margin-bottom:2px}.portes{gap:8px}.preuve{padding:8px 0 0}.ligne{min-height:46px;margin-top:4px;padding-block:4px}}
 @media (min-width:700px) and (min-height:760px){.page{padding-top:56px;padding-bottom:40px}.accueil h1{margin:auto 0 0;padding-bottom:36px}.accueil .preuve{margin-bottom:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -125,6 +146,10 @@ dialog .bouton{margin-top:20px}
   <footer id="pied"></footer>
 </div>
 
+<!-- Repère pour Netlify Forms : c'est ce formulaire, jamais affiché, qui crée la liste « routine » dans Netlify › Forms. Ne pas retirer. -->
+<form name="routine" method="POST" data-netlify="true" netlify-honeypot="site" hidden>
+  <input type="email" name="email"><input type="text" name="accord"><input type="text" name="mois"><input type="text" name="site">
+</form>
 <script>
 /* ============================================================
    CONFIG : tous les textes et liens de la page se changent ici.
@@ -144,7 +169,7 @@ const CONFIG = {
     titre: "Il te manque *quoi* en ce moment ?",
     carteA: { titre: "De l'énergie", texte: "Une question, une habitude à tester dès demain" },
     carteB: { titre: "Un revenu à côté", texte: "Trois questions pour trouver ton side hustle de départ" },
-    bas: "Gratuit, sans email. 350 clients suivis en équipe."
+    bas: "Tests gratuits, sans email. 350 clients suivis en équipe."
   },
 
   // Parcours A (adresse directe : #energie)
@@ -202,6 +227,43 @@ const CONFIG = {
     message: "Salut Valentin, mon profil : [profil]. J'ai [Q1] par semaine et je cherche [Q3]. On en parle ?"
   },
 
+  // La routine du mois (adresse directe : #routine).
+  // Chaque mois, on change seulement le bloc « contenu ». Pour la voir avant de la publier : ajouter ?apercu à l'adresse.
+  routine: {
+    contenu: {
+      publie: false,                            // true = visible par tout le monde
+      mois: "Janvier",
+      theme: "Détox et contrôle du poids",
+      intro: "",                                // facultatif
+      moments: [                                // une ligne entre guillemets par étape
+        { titre: "Le matin", etapes: ["[À COMPLÉTER]"] },
+        { titre: "À 15 h", etapes: ["[À COMPLÉTER]"] },
+        { titre: "En rentrant le soir", etapes: ["[À COMPLÉTER]"] }
+      ],
+      promo: {                                  // texte vide = pas de promo affichée
+        texte: "",
+        lien: "",                               // facultatif, commence par https://
+        fin: ""                                 // facultatif, ex. "2027-01-31" : la promo disparaît le lendemain
+      }
+    },
+    // [mois] devient « de janvier », « d'avril »…
+    titre: "La routine [mois]",
+    email: "Ton email",
+    accord: "Je veux aussi recevoir par email les prochaines routines de Valentin et ses promos LR. Facultatif.",
+    bouton: "Voir la routine",
+    envoi: "Un instant",
+    usage: "Ton email sert à t'ouvrir la routine. Il n'est jamais revendu.",
+    detail: "En savoir plus",
+    promo: "Publicité. Valentin est conseiller indépendant LR.",
+    fin: "Jusqu'au",
+    lienPromo: "Voir la promo",
+    prudence: "En cas de grossesse, d'allaitement, de maladie ou de traitement, demande d'abord l'avis d'un professionnel de santé.",
+    dm: "En parler avec Valentin",
+    message: "Salut Valentin, j'ai lu ta routine [mois]. Tu m'aides à l'adapter à mon rythme ?",
+    erreurEmail: "Vérifie ton email, il ne semble pas complet.",
+    panne: "Ça n'a pas marché. Vérifie ta connexion et réessaie."
+  },
+
   dm: {
     copie: "Message copié, colle-le dans la conversation",
     echec: "Sélectionne et copie ce message",
@@ -219,11 +281,13 @@ const CONFIG = {
         "Adresse : 91 avenue André Boulloche, 39100 Dole, France",
         "SIRET : 103 127 288 00019",
         "Contact : 06 36 47 01 31",
-        "Hébergeur : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis, +1 (650) 319-8930, cloudflare.com"
+        "Hébergeur : Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis, netlify.com"
       ] },
       { titre: "Confidentialité", texte: [
-        "Cette page ne dépose aucun cookie et ne demande ni nom ni email.",
+        "Cette page ne dépose aucun cookie. Les deux tests ne demandent ni nom ni email.",
         "Tes réponses et tes cases cochées restent dans ton navigateur. Elles ne sont pas envoyées à Valentin.",
+        "Routine du mois : ton email est enregistré pour t'ouvrir la routine. Valentin ne t'écrit par email que si tu as coché la case, et tu peux changer d'avis à tout moment. Une marque gardée dans ton navigateur évite de te redemander ton email.",
+        "Ton email est conservé pendant 3 ans au plus chez Netlify, l'entreprise américaine qui héberge cette page. Il n'est ni vendu ni partagé. Tu peux demander à le voir, à le corriger ou à le faire effacer, et saisir la CNIL (cnil.fr).",
         "Les boutons copient un message dans ton téléphone. Valentin ne le reçoit que si tu l'envoies toi-même sur Instagram, qui applique ses propres règles.",
         "L'hébergeur peut enregistrer des données techniques de connexion, comme l'adresse IP, pour faire fonctionner et protéger le site.",
         "Responsable : Valentin Delaine",
@@ -260,15 +324,26 @@ const CONFIG = {
   const titre = t => el("h1", { tabindex: "-1" }, ...accent(t.replace(/ ([?!:])/g, "\u00a0$1")).flatMap(m => typeof m === "string"
     ? m.split(/( )/).map(x => x.includes("-") ? el("span", { class: "uni" }, x) : x) : m));
 
+  /* Routine du mois : cachée tant qu'elle n'est pas publiée et remplie. ?apercu la montre avant. */
+  const R = CONFIG.routine, C = R.contenu, CLE_ROUTINE = "val.dln.routine";
+  const apercu = new URLSearchParams(location.search).has("apercu");
+  const vide = t => !t || t.includes("[À COMPLÉTER");
+  const moments = C.moments.map(m => ({ ...m, etapes: m.etapes.filter(e => e && (apercu || !vide(e))) })).filter(m => m.etapes.length);
+  const ouverte = (apercu || C.publie) && moments.length > 0;
+  const promo = C.promo.texte && (!C.promo.fin || new Date(C.promo.fin + "T23:59:59") >= new Date()) ? C.promo : null;
+  const avecMois = (t, marque = "") => t.replace("[mois]", (/^[aeiouyàâéèêîôû]/i.test(C.mois) ? "d'" : "de ") + marque + C.mois.toLowerCase() + marque);
+  let debloquee = false;
+  try { debloquee = localStorage.getItem(CLE_ROUTINE) === "1"; } catch {}
+
   /* Navigation : { vue, etape, rep, fond }. Chaque écran est une étape de l'historique,
      donc le bouton retour du téléphone marche aussi. « fond » = nombre d'écrans déjà ouverts ici. */
   let etat;
   const adresse = e => e.vue === "accueil" ? location.pathname + location.search : "#" + e.vue;
   const depuisAdresse = () => {
     const h = location.hash.slice(1).toLowerCase();
-    return { vue: h === "energie" || h === "sidehustle" ? h : "accueil", etape: 0, rep: [], fond: 0 };
+    return { vue: h === "energie" || h === "sidehustle" || h === "routine" && ouverte ? h : "accueil", etape: 0, rep: [], fond: 0 };
   };
-  const valide = e => e && ["accueil", "energie", "sidehustle"].includes(e.vue) && Array.isArray(e.rep);
+  const valide = e => e && ["accueil", "energie", "sidehustle", "routine"].includes(e.vue) && (e.vue !== "routine" || ouverte) && Array.isArray(e.rep);
   const aller = suite => {
     history.replaceState(etat, "");              // garde la réponse choisie si on revient
     etat = { ...suite, fond: etat.fond + 1 };
@@ -328,6 +403,8 @@ const CONFIG = {
       return [el("p", { class: "signature" }, A.nom + " ", el("a", { href: CONFIG.liens.profil }, A.compte)),
         titre(A.titre),
         el("div", { class: "portes" }, porte(A.carteA, "energie"), porte(A.carteB, "sidehustle")),
+        ouverte && el("button", { class: "ligne", type: "button", onclick: () => aller({ vue: "routine", etape: 0, rep: [] }) },
+          el("span", {}, el("b", {}, avecMois(R.titre)), el("span", {}, C.theme)), fleche()),
         el("p", { class: "preuve" }, A.bas)];
     },
 
@@ -362,6 +439,45 @@ const CONFIG = {
       return [barre(), titre(q2.profil), el("p", { class: "conseil" }, q2.resultat), el("p", { class: "rythme" }, q1.rythme),
         el("section", { class: "infos" }, el("h3", {}, S.infosTitre), ...S.infos.map(t => el("p", {}, t))),
         ...boutonDM(S.bouton, message)];
+    },
+
+    routine() {
+      const entete = [barre(), titre(avecMois(R.titre, "*")), el("p", { class: "conseil" }, C.theme)];
+      if (debloquee) return [...entete, C.intro && el("p", { class: "rythme" }, C.intro),
+        ...moments.map(m => el("section", { class: "moment" }, el("h2", {}, m.titre), ...m.etapes.map(t => el("p", {}, t)))),
+        promo && el("section", { class: "infos promo" }, el("small", {}, R.promo), el("p", {}, promo.texte),
+          promo.fin && el("p", {}, R.fin + " " + new Date(promo.fin + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })),
+          promo.lien && el("a", { href: promo.lien, rel: "noopener sponsored" }, R.lienPromo)),
+        el("p", { class: "pub" }, R.prudence),
+        ...boutonDM(R.dm, avecMois(R.message))];
+
+      const email = el("input", { type: "email", name: "email", autocomplete: "email", inputmode: "email", required: "", maxlength: "254", "aria-describedby": "faute-email" });
+      const accord = el("input", { type: "checkbox" });
+      const piege = el("input", { type: "text", name: "site", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+      const faute = el("p", { class: "faute", role: "alert", id: "faute-email" });
+      const bouton = el("button", { class: "bouton", type: "submit" }, R.bouton);
+      const envoyer = async e => {
+        e.preventDefault();
+        if (bouton.disabled) return;
+        faute.textContent = ""; email.removeAttribute("aria-invalid");
+        if (!email.checkValidity() || !/@[^@]+\.[^@.]{2,}$/.test(email.value)) {
+          faute.textContent = R.erreurEmail; email.setAttribute("aria-invalid", "true"); return email.focus();
+        }
+        bouton.disabled = true; bouton.textContent = R.envoi;
+        try {
+          // Netlify Forms range l'email dans la liste « routine »
+          const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ "form-name": "routine", email: email.value.trim(), accord: accord.checked ? "oui" : "non", mois: C.mois, site: piege.value }) });
+          if (!r.ok) throw new Error(r.status);
+          debloquee = true; try { localStorage.setItem(CLE_ROUTINE, "1"); } catch {}
+          if (etat.vue === "routine") afficher(true);
+        } catch { bouton.disabled = false; bouton.textContent = R.bouton; faute.textContent = R.panne; }
+      };
+      return [...entete,
+        el("form", { novalidate: "", onsubmit: envoyer }, el("label", { class: "champ" }, R.email, email),
+          el("div", { class: "piege" }, piege),
+          el("label", { class: "accord" }, accord, el("span", {}, R.accord)), bouton, faute),
+        el("p", { class: "pub" }, R.usage + " ", el("button", { class: "lien", type: "button", onclick: () => document.querySelectorAll("dialog")[1].showModal() }, R.detail))];
     }
   };
 

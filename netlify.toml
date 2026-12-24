@@ -1,0 +1,4 @@
+# Page unique, sans construction : Netlify publie index.html tel quel
+[build]
+  publish = "."
+  command = ""
