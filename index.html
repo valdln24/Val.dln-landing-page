@@ -134,6 +134,7 @@ dialog .bouton{margin-top:20px}
 /* Petits écrans et navigateur intégré d'Instagram, qui prend de la hauteur */
 @media (max-height:700px){.page{padding-top:14px}.accueil h1{font-size:2.5rem;padding:12px 0}.porte{min-height:100px;padding:14px 18px}.preuve{padding-top:12px}.ligne{min-height:52px;margin-top:8px}.barre{margin-bottom:16px}}
 @media (max-height:570px){.accueil h1{font-size:2.125rem;padding:8px 0}.porte{min-height:0;padding:11px 16px}.porte b{font-size:1.5rem;margin-bottom:2px}.portes{gap:8px}.preuve{padding:8px 0 0}.ligne{min-height:46px;margin-top:4px;padding-block:4px}}
+@media (max-width:340px) and (max-height:570px){.page{padding-top:8px}.accueil h1{font-size:1.9375rem;padding:4px 0}.porte{padding-block:8px}}
 @media (min-width:700px) and (min-height:760px){.page{padding-top:56px;padding-bottom:40px}.accueil h1{margin:auto 0 0;padding-bottom:36px}.accueil .preuve{margin-bottom:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -231,7 +232,7 @@ const CONFIG = {
   // Chaque mois, on change seulement le bloc « contenu ». Pour la voir avant de la publier : ajouter ?apercu à l'adresse.
   routine: {
     contenu: {
-      publie: false,                            // true = visible par tout le monde
+      etat: "bientot",                          // "bientot" = annoncée, on laisse son email ; "publiee" = ouverte ; "cachee" = invisible
       mois: "Janvier",
       theme: "Détox et contrôle du poids",
       intro: "",                                // facultatif
@@ -248,6 +249,15 @@ const CONFIG = {
     },
     // [mois] devient « de janvier », « d'avril »…
     titre: "La routine [mois]",
+    bientot: {                                  // affiché tant que etat vaut "bientot"
+      accueil: "Elle arrive bientôt",
+      texte: "Elle arrive bientôt. Laisse ton email, je te préviens dès qu'elle est prête.",
+      bouton: "Préviens-moi",
+      usage: "Ton email sert à te prévenir pour cette routine. Il n'est jamais revendu.",
+      merci: "C'est noté. Je t'écris dès que la routine [mois] est prête.",
+      dm: "Écrire à Valentin",
+      message: "Salut Valentin, je viens de m'inscrire pour ta routine [mois]. J'ai hâte de la voir !"
+    },
     email: "Ton email",
     accord: "Je veux aussi recevoir par email les prochaines routines de Valentin et ses promos LR. Facultatif.",
     bouton: "Voir la routine",
@@ -286,7 +296,7 @@ const CONFIG = {
       { titre: "Confidentialité", texte: [
         "Cette page ne dépose aucun cookie. Les deux tests ne demandent ni nom ni email.",
         "Tes réponses et tes cases cochées restent dans ton navigateur. Elles ne sont pas envoyées à Valentin.",
-        "Routine du mois : ton email est enregistré pour t'ouvrir la routine. Valentin ne t'écrit par email que si tu as coché la case, et tu peux changer d'avis à tout moment. Une marque gardée dans ton navigateur évite de te redemander ton email.",
+        "Routine du mois : ton email est enregistré pour te prévenir quand elle est prête et pour te l'ouvrir. Valentin ne t'écrit pour autre chose que si tu as coché la case, et tu peux changer d'avis à tout moment. Une marque gardée dans ton navigateur évite de te redemander ton email.",
         "Ton email est conservé pendant 3 ans au plus chez Netlify, l'entreprise américaine qui héberge cette page. Il n'est ni vendu ni partagé. Tu peux demander à le voir, à le corriger ou à le faire effacer, et saisir la CNIL (cnil.fr).",
         "Les boutons copient un message dans ton téléphone. Valentin ne le reçoit que si tu l'envoies toi-même sur Instagram, qui applique ses propres règles.",
         "L'hébergeur peut enregistrer des données techniques de connexion, comme l'adresse IP, pour faire fonctionner et protéger le site.",
@@ -324,16 +334,17 @@ const CONFIG = {
   const titre = t => el("h1", { tabindex: "-1" }, ...accent(t.replace(/ ([?!:])/g, "\u00a0$1")).flatMap(m => typeof m === "string"
     ? m.split(/( )/).map(x => x.includes("-") ? el("span", { class: "uni" }, x) : x) : m));
 
-  /* Routine du mois : cachée tant qu'elle n'est pas publiée et remplie. ?apercu la montre avant. */
+  /* Routine du mois : annoncée (« bientot »), puis ouverte une fois publiée et remplie. ?apercu la montre avant. */
   const R = CONFIG.routine, C = R.contenu, CLE_ROUTINE = "val.dln.routine";
   const apercu = new URLSearchParams(location.search).has("apercu");
   const vide = t => !t || t.includes("[À COMPLÉTER");
   const moments = C.moments.map(m => ({ ...m, etapes: m.etapes.filter(e => e && (apercu || !vide(e))) })).filter(m => m.etapes.length);
-  const ouverte = (apercu || C.publie) && moments.length > 0;
+  const prete = (apercu || C.etat === "publiee") && moments.length > 0;
+  const ouverte = prete || C.etat !== "cachee";
   const promo = C.promo.texte && (!C.promo.fin || new Date(C.promo.fin + "T23:59:59") >= new Date()) ? C.promo : null;
   const avecMois = (t, marque = "") => t.replace("[mois]", (/^[aeiouyàâéèêîôû]/i.test(C.mois) ? "d'" : "de ") + marque + C.mois.toLowerCase() + marque);
-  let debloquee = false;
-  try { debloquee = localStorage.getItem(CLE_ROUTINE) === "1"; } catch {}
+  let inscrit = "";                             // mois pour lequel l'email a été laissé
+  try { inscrit = localStorage.getItem(CLE_ROUTINE) || ""; } catch {}
 
   /* Navigation : { vue, etape, rep, fond }. Chaque écran est une étape de l'historique,
      donc le bouton retour du téléphone marche aussi. « fond » = nombre d'écrans déjà ouverts ici. */
@@ -404,7 +415,7 @@ const CONFIG = {
         titre(A.titre),
         el("div", { class: "portes" }, porte(A.carteA, "energie"), porte(A.carteB, "sidehustle")),
         ouverte && el("button", { class: "ligne", type: "button", onclick: () => aller({ vue: "routine", etape: 0, rep: [] }) },
-          el("span", {}, el("b", {}, avecMois(R.titre)), el("span", {}, C.theme)), fleche()),
+          el("span", {}, el("b", {}, avecMois(R.titre)), el("span", {}, prete ? C.theme : R.bientot.accueil)), fleche()),
         el("p", { class: "preuve" }, A.bas)];
     },
 
@@ -443,7 +454,9 @@ const CONFIG = {
 
     routine() {
       const entete = [barre(), titre(avecMois(R.titre, "*")), el("p", { class: "conseil" }, C.theme)];
-      if (debloquee) return [...entete, C.intro && el("p", { class: "rythme" }, C.intro),
+      const B = R.bientot;
+      if (!prete && inscrit === C.mois) return [...entete, el("p", { class: "rythme" }, avecMois(B.merci)), ...boutonDM(B.dm, avecMois(B.message))];
+      if (prete && inscrit) return [...entete, C.intro && el("p", { class: "rythme" }, C.intro),
         ...moments.map(m => el("section", { class: "moment" }, el("h2", {}, m.titre), ...m.etapes.map(t => el("p", {}, t)))),
         promo && el("section", { class: "infos promo" }, el("small", {}, R.promo), el("p", {}, promo.texte),
           promo.fin && el("p", {}, R.fin + " " + new Date(promo.fin + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })),
@@ -455,7 +468,7 @@ const CONFIG = {
       const accord = el("input", { type: "checkbox" });
       const piege = el("input", { type: "text", name: "site", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
       const faute = el("p", { class: "faute", role: "alert", id: "faute-email" });
-      const bouton = el("button", { class: "bouton", type: "submit" }, R.bouton);
+      const bouton = el("button", { class: "bouton", type: "submit" }, prete ? R.bouton : B.bouton);
       const envoyer = async e => {
         e.preventDefault();
         if (bouton.disabled) return;
@@ -469,15 +482,15 @@ const CONFIG = {
           const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: new URLSearchParams({ "form-name": "routine", email: email.value.trim(), accord: accord.checked ? "oui" : "non", mois: C.mois, site: piege.value }) });
           if (!r.ok) throw new Error(r.status);
-          debloquee = true; try { localStorage.setItem(CLE_ROUTINE, "1"); } catch {}
+          inscrit = C.mois; try { localStorage.setItem(CLE_ROUTINE, inscrit); } catch {}
           if (etat.vue === "routine") afficher(true);
-        } catch { bouton.disabled = false; bouton.textContent = R.bouton; faute.textContent = R.panne; }
+        } catch { bouton.disabled = false; bouton.textContent = prete ? R.bouton : B.bouton; faute.textContent = R.panne; }
       };
-      return [...entete,
+      return [...entete, !prete && el("p", { class: "rythme" }, B.texte),
         el("form", { novalidate: "", onsubmit: envoyer }, el("label", { class: "champ" }, R.email, email),
           el("div", { class: "piege" }, piege),
           el("label", { class: "accord" }, accord, el("span", {}, R.accord)), bouton, faute),
-        el("p", { class: "pub" }, R.usage + " ", el("button", { class: "lien", type: "button", onclick: () => document.querySelectorAll("dialog")[1].showModal() }, R.detail))];
+        el("p", { class: "pub" }, (prete ? R.usage : B.usage) + " ", el("button", { class: "lien", type: "button", onclick: () => document.querySelectorAll("dialog")[1].showModal() }, R.detail))];
     }
   };
 
